@@ -1,0 +1,10 @@
+\begin{tabular}{lrr}
+\toprule
+ city      &   visitors &   share \\
+\midrule
+ Pune      &     12,500 &  41.5\% \\
+ New
+Delhi &  1,204,000 &  20.0\% \\
+ Sao "SP"  &            &   0.1\% \\
+\bottomrule
+\end{tabular}

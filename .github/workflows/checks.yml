@@ -1,0 +1,65 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  HARBOR_VERSION: 0.32.0
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install harbor==$HARBOR_VERSION
+      - run: harbor lint tasks/*
+
+  score:
+    name: ${{ matrix.control }} / ${{ matrix.task }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [job-queue-crash-recovery, python-to-cpp-port]
+        control: [correct, untouched, cheat]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install harbor==$HARBOR_VERSION
+      - run: python scripts/gates.py ${{ matrix.task }} ${{ matrix.control }} 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.control }}-${{ matrix.task }}
+          path: jobs/**/verifier/**
+
+  planted-mistakes:
+    name: planted mistakes / ${{ matrix.kind }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [queue, port]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest==9.0.2 redis==7.1.0 peewee==3.18.3
+      - run: python scripts/planted_mistakes.py ${{ matrix.kind }}
+
+  corpus:
+    name: expected output matches the original
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python tasks/python-to-cpp-port/tests/generate_cases.py tasks/python-to-cpp-port/environment/tabulate-py
+      - run: git diff --exit-code --stat

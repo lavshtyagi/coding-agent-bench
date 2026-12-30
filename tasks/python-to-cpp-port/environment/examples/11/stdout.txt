@@ -1,0 +1,7 @@
+[cols="<9,>10,>9",options="header"]
+|====
+| fruit   |   weight |   price
+| apple   |      182 |    0.5
+| fig     |       40 |   12.25
+| melon   |     1500 |    3
+|====

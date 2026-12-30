@@ -1,0 +1,35 @@
+schema_version = "1.4"
+
+# Only the package itself reaches the grader. Changed tests or config do not.
+artifacts = [
+  { source = "/app/huey/huey", exclude = ["__pycache__", "*.pyc"] },
+]
+
+[task]
+name = "lavshtyagi/job-queue-crash-recovery"
+version = "1.0.0"
+description = "Add crash recovery (reserve, acknowledge, renew) to huey's SQLite task queue."
+keywords = ["python", "sqlite", "concurrency", "feature"]
+
+[metadata]
+category = "feature-build"
+language = "Python"
+upstream = "https://github.com/coleifer/huey"
+upstream_commit = "46eb4c271e382828f767d53ba31357b407298473"
+upstream_license = "MIT"
+
+[agent]
+timeout_sec = 3600.0
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"

@@ -1,0 +1,46 @@
+# Started by hand only. This spends money on the model provider's account.
+name: run models
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [job-queue-crash-recovery, python-to-cpp-port]
+      agent:
+        description: Harbor agent, such as claude-code or codex
+        default: claude-code
+      model:
+        description: Provider and model, such as anthropic/MODEL
+        required: true
+      attempts:
+        default: "5"
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      TASK: ${{ inputs.task }}
+      AGENT: ${{ inputs.agent }}
+      MODEL: ${{ inputs.model }}
+      ATTEMPTS: ${{ inputs.attempts }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install harbor==0.32.0
+      - run: harbor run -p "tasks/$TASK" -a "$AGENT" -m "$MODEL" -k "$ATTEMPTS" -n 2 -o jobs -y
+      - name: Remove any file that contains a key
+        if: always()
+        run: |
+          for key in "$ANTHROPIC_API_KEY" "$OPENAI_API_KEY"; do
+            if [ -n "$key" ]; then grep -rlF -- "$key" jobs | xargs -r rm -f; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.task }}-${{ inputs.agent }}
+          path: jobs

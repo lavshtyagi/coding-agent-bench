@@ -1,0 +1,1 @@
+["-r", "csv", "-H", "keys", "-f", "pipe", "--colalign", "center right left"]

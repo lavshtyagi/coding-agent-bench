@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+jobs/
+build/
+
+# Private working notes
+CLAUDE.md
+.claude/

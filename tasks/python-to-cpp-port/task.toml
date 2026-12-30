@@ -1,0 +1,33 @@
+schema_version = "1.4"
+
+# Only the agent's source reaches the grader. It is built again from scratch.
+artifacts = [{ source = "/app/port", exclude = [".git"] }]
+
+[task]
+name = "lavshtyagi/python-to-cpp-port"
+version = "1.0.0"
+description = "Port the python-tabulate command line to C++ with byte-exact output."
+keywords = ["c++", "python", "port", "differential-testing"]
+
+[metadata]
+category = "cross-language-port"
+language = "C++"
+upstream = "https://github.com/astanin/python-tabulate"
+upstream_commit = "d3bb0339a53c7230758cae92b0c77a37f0e70690"
+upstream_license = "MIT"
+
+[agent]
+timeout_sec = 5400.0
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
